@@ -1,0 +1,225 @@
+
+<h2 class="sr-only">Klay Concept 3 K-brace as single boomerang chevron path</h2>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+.kw{background:#0D0904;border-radius:10px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;user-select:none}
+.tabs{display:flex;border-bottom:1px solid rgba(184,61,8,.16)}
+.tab{flex:1;padding:12px 6px;text-align:center;cursor:pointer;color:rgba(184,61,8,.35);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s}
+.tab.on{color:#B83D08;border-bottom-color:#B83D08}
+.tab:hover:not(.on){color:rgba(184,61,8,.65)}
+canvas{display:block;width:100%}
+.bar{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0 13px}
+.btn{background:none;border:1px solid rgba(184,61,8,.38);color:#D4622A;padding:6px 20px;border-radius:6px;cursor:pointer;font:500 10px/1 system-ui;letter-spacing:.13em;text-transform:uppercase}
+.btn:hover{background:#B83D08;color:#fff;border-color:#B83D08}
+.ph{font:9px system-ui;color:rgba(184,61,8,.2);letter-spacing:.13em;min-width:80px}
+</style>
+<div class="kw">
+<div class="tabs">
+  <div class="tab on" onclick="sw(0)">01 &mdash; Open Ledger</div>
+  <div class="tab" onclick="sw(1)">02 &mdash; Carved in Clay</div>
+  <div class="tab" onclick="sw(2)">03 &mdash; The Foundation</div>
+</div>
+<canvas id="cv"></canvas>
+<div class="bar">
+  <button class="btn" onclick="rp()">&#8635;&nbsp; Replay</button>
+  <span class="ph" id="ph"></span>
+</div>
+</div>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const W=cv.width=Math.min(640,window.innerWidth-32);
+const H=cv.height=Math.round(W*.5625);
+const S=W/640,CX=W/2,CY=H/2;
+const CL='#B83D08',CS='#7A2A04',BG='#0D0904',TX='#EDD8BC',CD='#7A2A04';
+const KSH=124*S,KSW=12*S,KAL=88*S;
+const KANG=[[-24,-31,-39,-48],[24,31,39,48]];
+const KLW=[5.2,3.6,2.2,1.1],KLA=[1,.88,.72,.52];
+const eO=t=>1-(1-t)**3,eO4=t=>1-(1-t)**4,eI=t=>t**3;
+const eIO=t=>t<.5?4*t**3:1-(-2*t+2)**3/2;
+const eSp=t=>t<=0||t>=1?t:Math.pow(2,-10*t)*Math.sin((t*10-.75)*(2*Math.PI/3))+1;
+const lp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nr=(v,a,b)=>cl((v-a)/(b-a),0,1);
+
+function dVig(s=.22){const v=g.createRadialGradient(CX,CY,H*.27,CX,CY,H*.9);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${s})`);g.fillStyle=v;g.fillRect(0,0,W,H);}
+
+function dK1(px,py,rot,op,al){
+  if(al<=0)return;
+  g.save();g.globalAlpha=al;g.translate(px,py);g.rotate(rot);
+  g.fillStyle=CL;g.fillRect(-KSW,-KSH/2,KSW,KSH);
+  g.fillStyle=CD;g.fillRect(-KSW,-KSH/2,4*S,KSH);
+  for(let arm=0;arm<2;arm++)for(let i=0;i<4;i++){
+    const fA=KANG[arm][i]*Math.PI/180,sA=(arm===0?-1:1)*Math.PI*.055;
+    const pp=eO(cl(op*1.52-i*.13,0,1));
+    g.strokeStyle=CL;g.globalAlpha=al*KLA[i];g.lineWidth=KLW[i]*S;g.lineCap='round';
+    g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(lp(sA,fA,pp))*KAL,Math.sin(lp(sA,fA,pp))*KAL);g.stroke();
+  }
+  g.restore();
+}
+function dK2(px,py,al,growP){
+  if(al<=0)return;
+  const sh=KSH,sw=KSW*1.15,aLen=KAL*.88,aThk=KSW*1.15,ang=36*Math.PI/180,grow=growP===undefined?1:growP;
+  g.save();g.globalAlpha=al;g.translate(px,py);g.fillStyle=CL;
+  g.fillRect(-sw,-sh/2,sw,sh);
+  g.save();g.rotate(-ang);g.fillRect(0,-aThk/2,aLen*grow,aThk);g.restore();
+  g.save();g.rotate(ang);g.fillRect(0,-aThk/2,aLen*grow,aThk);g.restore();
+  g.restore();
+}
+
+// ── K-BRACE: single filled boomerang path ─────────────────────────────────
+// jx,jy = junction (right edge of pillar), al = arm length grow (0–1)
+function dKBrace(jx, jy, aLen, aThk, ang, globalAl) {
+  const ca=Math.cos(ang), sa=Math.sin(ang);
+  const ht=aThk/2;
+  const ob=aThk*2.4;   // outer convex bulge (left curve)
+  const ib=aThk*0.68;  // inner concave V depth
+
+  // 8 key vertices
+  const uto=[aLen*ca - ht*sa, -aLen*sa - ht*ca]; // upper tip outer
+  const uti=[aLen*ca + ht*sa, -aLen*sa + ht*ca]; // upper tip inner
+  const ujo=[-ht*sa, -ht*ca];                     // upper junc left-outer
+  const uji=[ht*sa,   ht*ca];                      // upper junc right-inner
+  const lto=[aLen*ca - ht*sa,  aLen*sa + ht*ca]; // lower tip outer
+  const lti=[aLen*ca + ht*sa,  aLen*sa - ht*ca]; // lower tip inner
+  const ljo=[-ht*sa,  ht*ca];                     // lower junc left-outer
+  const lji=[ht*sa,  -ht*ca];                     // lower junc right-inner
+
+  g.save();
+  g.globalAlpha=globalAl;
+  g.translate(jx, jy);
+  g.fillStyle=CL;
+  g.beginPath();
+  g.moveTo(...uto);
+  g.lineTo(...ujo);                                              // outer edge upper arm
+  g.quadraticCurveTo(-ht*sa-ob, 0, ...ljo);                    // outer convex arc
+  g.lineTo(...lto);                                              // outer edge lower arm
+  g.lineTo(...lti);                                              // cut lower arm tip
+  g.lineTo(...lji);                                              // inner edge lower arm
+  g.quadraticCurveTo(ht*sa+ib, 0, ...uji);                     // inner concave V arc
+  g.lineTo(...uti);                                              // inner edge upper arm
+  g.closePath();
+  g.fill();
+  g.restore();
+}
+
+// ── K3: The Foundation ────────────────────────────────────────────────────
+function dK3(px, py, al, buildP) {
+  if(al<=0) return;
+  const sh=KSH, sw=KSW*1.05;
+  const capW=sw*2.05, capH=sw*0.68, capGap=sw*0.14;
+  const shadowW=sw*0.28;
+  const bp=buildP===undefined?1:buildP;
+  const ang=38*Math.PI/180;
+  const aLenFull=KAL*.92, aThk=sw*1.85;
+
+  g.save(); g.globalAlpha=al; g.translate(px, py);
+
+  // ── 1. K-BRACE (drawn first so column covers its left end) ──
+  const armA=bp<.5?0:eO(cl((bp-.5)/.5,0,1));
+  if(armA>0) dKBrace(0, 0, aLenFull*armA, aThk, ang, al*armA);
+
+  // ── 2. Base plate ──
+  const bsA=bp<.12?eO(bp/.12):1;
+  const baseY=sh/2+capGap;
+  g.save();g.globalAlpha=al*bsA;
+  g.fillStyle=CL;g.fillRect(-capW/2,baseY,capW,capH);
+  g.fillStyle=CS;g.fillRect(-capW/2+capW-shadowW,baseY,shadowW,capH);
+  g.restore();
+
+  // ── 3. Column — grows up, drawn OVER the K-brace left end ──
+  const colGrow=bp<.48?eO(bp/.48):1;
+  const colH=sh*colGrow, colY=sh/2-colH;
+  g.fillStyle=CL;g.fillRect(-sw,colY,sw,colH);
+  g.fillStyle=CS;g.fillRect(-sw+sw-shadowW,colY,shadowW,colH);
+
+  // ── 4. Capital ──
+  const capA=bp<.88?0:eO(cl((bp-.88)/.12,0,1));
+  if(capA>0){
+    const capY=-sh/2-capGap-capH;
+    g.save();g.globalAlpha=al*capA;
+    g.fillStyle=CL;g.fillRect(-capW/2,capY,capW,capH);
+    g.fillStyle=CS;g.fillRect(-capW/2+capW-shadowW,capY,shadowW,capH);
+    g.restore();
+  }
+  g.restore();
+}
+
+function dBook(al){
+  if(al<=0)return;
+  const bW=108*S,bH=150*S,bx=CX-bW/2+6*S,by=CY-bH/2,spW=24*S;
+  g.save();g.globalAlpha=al;
+  g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(CX-4*S,CY+bH/2+13*S,52*S,10*S,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#A4B0BE';g.beginPath();g.moveTo(bx-spW+2*S,by+bH+spW*.3);g.lineTo(bx+bW,by+bH);g.lineTo(bx+bW,by+bH+11*S);g.lineTo(bx-spW+2*S,by+bH+spW*.3+11*S);g.closePath();g.fill();
+  g.fillStyle=CD;g.beginPath();g.moveTo(bx,by);g.lineTo(bx-spW,by+spW*.3);g.lineTo(bx-spW,by+bH+spW*.3);g.lineTo(bx,by+bH);g.closePath();g.fill();
+  for(let i=0;i<2;i++){const ly=by+bH*(.19+i*.11);g.strokeStyle='#C8900C';g.lineWidth=2.8*S;g.beginPath();g.moveTo(bx-spW+4*S,ly+spW*.3);g.lineTo(bx-2*S,ly);g.stroke();g.strokeStyle='rgba(200,148,12,.35)';g.lineWidth=.9*S;g.beginPath();g.moveTo(bx-spW+4*S,ly+spW*.3+5*S);g.lineTo(bx-2*S,ly+5*S);g.stroke();}
+  g.fillStyle=CL;g.fillRect(bx,by,bW,bH);
+  g.fillStyle='rgba(0,0,0,.17)';g.fillRect(bx+14*S,by+22*S,bW-28*S,38*S);
+  for(let i=1;i<9;i++){g.strokeStyle=`rgba(0,0,0,${i===5?.11:.044})`;g.lineWidth=(i===5?.65:.38)*S;g.beginPath();g.moveTo(bx+8*S,by+76*S+(i/9)*64*S);g.lineTo(bx+bW-4*S,by+76*S+(i/9)*64*S);g.stroke();}
+  g.restore();
+}
+function dTxt(x,y,al){
+  if(al<=0)return;
+  g.save();g.globalAlpha=al;g.textBaseline='middle';g.textAlign='left';
+  g.font=`300 ${Math.round(52*S)}px -apple-system,BlinkMacSystemFont,system-ui,sans-serif`;
+  g.fillStyle=TX;g.fillText('Klay',x,y);g.restore();
+}
+
+const C1TL=[{id:'closed',s:0,e:1.8},{id:'cs',s:1.8,e:3.5},{id:'open',s:3.5,e:6.2},{id:'rot',s:6.2,e:8.1},{id:'txt',s:8.1,e:10.2},{id:'hold',s:10.2,e:12.8}];
+const C1D=12.8,KFY=CY+50*S,KTY=CY,KFX=CX-90*S;
+function rc1(t){
+  const tp=t%C1D,P=C1TL.find(p=>tp>=p.s&&tp<p.e)||C1TL[C1TL.length-1],pt=nr(tp,P.s,P.e);
+  up(P.id);g.fillStyle=BG;g.fillRect(0,0,W,H);
+  if(P.id==='closed'){dBook(eO4(pt));dVig();}
+  else if(P.id==='cs'){const m=.46;if(pt<m){const sy=1-eIO(nr(pt,0,m));g.save();g.translate(CX,CY+76*S);g.scale(1,Math.max(.001,sy));g.translate(-CX,-CY-76*S);dBook(1);g.restore();}else{const ep=nr(pt,m,1);g.save();g.translate(CX,KFY);g.scale(1,Math.max(.001,eO(ep)));g.translate(-CX,-KFY);dK1(CX,KFY,-Math.PI/2,0,eO(ep));g.restore();}dVig(.26);}
+  else if(P.id==='open'){dK1(CX,KFY,-Math.PI/2,eIO(pt),1);dVig(.2);}
+  else if(P.id==='rot'){dK1(CX,lp(KFY,KTY,eIO(pt)),lp(-Math.PI/2,0,eSp(pt)),1,1);dVig(.18);}
+  else if(P.id==='txt'){const kx=lp(CX,KFX,eIO(pt));dK1(kx,KTY,0,1,1);const ta=eO(cl((pt-.18)*1.22,0,1)),tx=KFX+KAL+18*S;dTxt(lp(tx+65*S,tx,eO4(pt)),CY,ta);dVig(.14);}
+  else{dK1(KFX,KTY,0,1,1);dTxt(KFX+KAL+18*S,CY,1);dVig(.14);if(pt>.74){g.fillStyle=`rgba(13,9,4,${eI(nr(pt,.74,1))})`;g.fillRect(0,0,W,H);}}
+}
+
+const SYMS=['$','%','+','−','=','×','÷','∑','∂','Dr','Cr','0','1','2','3','5','8','#','T+1'];
+const C2D=14,N=62;
+let pars=[];
+function mkKPts(){const pts=[];for(let i=0;i<26;i++)pts.push([-KSW*(.2+Math.random()*.7),-KSH/2+(i/25)*KSH]);[-24,-36,24,36].forEach(deg=>{const a=deg*Math.PI/180;for(let i=0;i<7;i++){const t=(i+.5)/7;pts.push([Math.cos(a)*t*KAL*.88,Math.sin(a)*t*KAL*.88]);}});for(let i=pts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pts[i],pts[j]]=[pts[j],pts[i]];}return pts;}
+function initC2(){const kp=mkKPts();pars=Array.from({length:N},(_,i)=>({ix:(Math.random()-.5)*200*S,iy:(Math.random()-.5)*155*S,tx:kp[i%kp.length][0],ty:kp[i%kp.length][1],sym:SYMS[Math.floor(Math.random()*SYMS.length)],fs:Math.round((9+Math.random()*8)*S),sd:Math.random()*.38,gd:Math.random()*.42,oa:.7+Math.random()*.3,wd:Math.random()*.9}));}
+initC2();
+function dClay(al){if(al<=0)return;g.save();g.globalAlpha=al;const tw=290*S,th=205*S;g.fillStyle='#3D1E0A';if(g.roundRect)g.roundRect(CX-tw/2,CY-th/2,tw,th,10*S);else{g.beginPath();g.rect(CX-tw/2,CY-th/2,tw,th);}g.fill();g.strokeStyle='rgba(80,35,8,.2)';g.lineWidth=.5*S;for(let y=-th/2+7*S;y<th/2;y+=7*S){g.beginPath();g.moveTo(CX-tw/2+8*S,CY+y);g.lineTo(CX+tw/2-8*S,CY+y);g.stroke();}g.strokeStyle='rgba(220,130,60,.12)';g.lineWidth=1.5*S;g.beginPath();if(g.roundRect)g.roundRect(CX-tw/2+1,CY-th/2+1,tw-2,th-2,9*S);else g.rect(CX-tw/2+1,CY-th/2+1,tw-2,th-2);g.stroke();g.restore();}
+function dSymCarved(sym,px,py,fs,al){if(al<=0)return;g.font=`500 ${fs}px -apple-system,BlinkMacSystemFont,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.save();g.globalAlpha=al*.75;g.fillStyle='rgba(20,6,0,.9)';g.fillText(sym,px+1.2*S,py+1.4*S);g.restore();g.save();g.globalAlpha=al*.38;g.fillStyle='rgba(220,155,80,.9)';g.fillText(sym,px-.7*S,py-.8*S);g.restore();g.save();g.globalAlpha=al;g.fillStyle='rgb(175,88,32)';g.fillText(sym,px,py);g.restore();}
+function rc2(t){
+  const tp=t%C2D,bgE=2,scE=4.5,gaE=9,loE=10.8,soE=12.6,hoE=C2D;
+  const ph=tp<bgE?'bg':tp<scE?'sc':tp<gaE?'ga':tp<loE?'lo':tp<soE?'so':'ho';
+  up(ph);g.fillStyle=BG;g.fillRect(0,0,W,H);
+  const clyA=ph==='bg'?eO4(nr(tp,0,bgE)):ph==='ho'&&tp>hoE-1.3?Math.max(0,1-eO(nr(tp,hoE-1.3,hoE))):1;
+  dClay(clyA);
+  if(ph==='sc'||ph==='ga'||ph==='lo'){pars.forEach(p=>{let px,py,al;if(ph==='sc'){const t0=nr(tp,bgE,scE),appear=eO(cl((t0-p.wd)*2.2,0,1));if(appear<=0)return;px=CX+p.ix;py=CY+p.iy;al=appear*p.oa;}else if(ph==='ga'){const gp=eIO(cl(nr(tp,scE,gaE)-p.gd,0,1));px=CX+lp(p.ix,p.tx,gp);py=CY+lp(p.iy,p.ty,gp);al=p.oa;}else{px=CX+p.tx;py=CY+p.ty;al=p.oa;}dSymCarved(p.sym,px,py,p.fs,al*clyA);});}
+  if(ph==='so'){const sp=eO(nr(tp,loE,loE+1.0));if(sp<1){pars.forEach(p=>{dSymCarved(p.sym,CX+p.tx,CY+p.ty,p.fs,p.oa*(1-sp)*clyA);});}const grow=eO4(nr(tp,loE+.3,soE));dK2(CX,CY,eO4(nr(tp,loE+.1,loE+1.0)),grow);}
+  if(ph==='ho'){const kx=lp(CX,CX-90*S,eO(nr(tp,soE,soE+1)));dK2(kx,CY,1,1);dTxt(kx+KAL*.88+22*S,CY,eO(nr(tp,soE+.8,soE+1.9)));}
+  if(ph==='ho'&&tp>hoE-1.2){g.fillStyle=`rgba(13,9,4,${eI(nr(tp,hoE-1.2,hoE))})`;g.fillRect(0,0,W,H);}
+  dVig(.18);
+}
+
+const C3D=13;
+function rc3(t){
+  const tp=t%C3D;
+  const ph=tp<1.3?'base':tp<4.2?'col':tp<7.2?'brace':tp<8.2?'cap':'ho';
+  up(ph);g.fillStyle=BG;g.fillRect(0,0,W,H);
+  const moveT=ph==='ho'?eO(nr(tp,8.2,9.6)):0;
+  const px=lp(CX,CX-90*S,moveT);
+  let bp=0;
+  if(ph==='base') bp=eO(tp/1.3)*.12;
+  else if(ph==='col') bp=.12+eO(nr(tp,1.3,4.2))*.38;
+  else if(ph==='brace') bp=.5+eO(nr(tp,4.2,7.2))*.38;
+  else bp=1;
+  dK3(px,CY,1,bp);
+  if(ph==='ho') dTxt(CX-90*S+KAL*.9+22*S,CY,eO(nr(tp,9.4,10.6)));
+  if(ph==='ho'&&tp>C3D-1.2){g.fillStyle=`rgba(13,9,4,${eI(nr(tp,C3D-1.2,C3D))})`;g.fillRect(0,0,W,H);}
+  dVig(.17);
+}
+
+let cur=0,t0=null,rid=null;
+const RS=[rc1,rc2,rc3];
+function up(s){const el=document.getElementById('ph');if(el)el.textContent=s;}
+function sw(i){cur=i;document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));rp();}
+function rp(){if(rid)cancelAnimationFrame(rid);if(cur===1)initC2();t0=null;rid=requestAnimationFrame(tk);}
+function tk(ts){if(!t0)t0=ts;RS[cur]((ts-t0)/1000);rid=requestAnimationFrame(tk);}
+rid=requestAnimationFrame(tk);
+</script>
